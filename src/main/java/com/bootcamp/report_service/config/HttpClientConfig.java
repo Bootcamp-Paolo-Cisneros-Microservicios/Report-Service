@@ -1,7 +1,7 @@
 package com.bootcamp.report_service.config;
 
-import com.bootcamp.report_service.client.CreditClient;
-import com.bootcamp.report_service.client.TransactionClient;
+import com.bootcamp.report_service.client.credit.CreditClient;
+import com.bootcamp.report_service.client.transaction.TransactionClient;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.service.registry.HttpServiceGroup;
 import org.springframework.web.service.registry.ImportHttpServices;

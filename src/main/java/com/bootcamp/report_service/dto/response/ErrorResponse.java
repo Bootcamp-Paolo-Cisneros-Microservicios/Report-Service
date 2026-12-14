@@ -1,6 +1,5 @@
-package com.bootcamp.report_service.exception;
+package com.bootcamp.report_service.dto.response;
 
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalDateTime;
 

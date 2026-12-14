@@ -1,5 +1,7 @@
-package com.bootcamp.report_service.exception;
+package com.bootcamp.report_service.exception.handler;
 
+import com.bootcamp.report_service.dto.response.ErrorResponse;
+import com.bootcamp.report_service.exception.custom.BusinessLogicException;
 import io.reactivex.rxjava3.core.Single;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 

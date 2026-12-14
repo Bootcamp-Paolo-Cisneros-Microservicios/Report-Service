@@ -1,6 +1,6 @@
-package com.bootcamp.report_service.client;
+package com.bootcamp.report_service.client.credit;
 
-import com.bootcamp.report_service.dto.CreditResponse;
+import com.bootcamp.report_service.dto.response.CreditResponse;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.timelimiter.annotation.TimeLimiter;
 import io.reactivex.rxjava3.core.Single;

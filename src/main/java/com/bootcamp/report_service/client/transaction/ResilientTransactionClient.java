@@ -1,6 +1,6 @@
-package com.bootcamp.report_service.client;
+package com.bootcamp.report_service.client.transaction;
 
-import com.bootcamp.report_service.dto.TransactionResponse;
+import com.bootcamp.report_service.dto.response.TransactionResponse;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.timelimiter.annotation.TimeLimiter;
 import io.reactivex.rxjava3.core.Single;
@@ -22,7 +22,7 @@ public class ResilientTransactionClient {
         return transactionClient.findByProductIdAndPeriod(productId, from, to);
     }
 
-    public Single<List<TransactionResponse>> findLatestByProductId(String productId){
+    public Single<List<TransactionResponse>> findLatestByProductId(String productId) {
         return transactionClient.findLatestByProductId(productId);
     }
 }

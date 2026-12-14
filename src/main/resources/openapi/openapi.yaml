@@ -1,0 +1,203 @@
+openapi: 3.0.3
+info:
+  title: Report Service API
+  version: 1.0.0
+  description: |
+    Reportes construidos con los movimientos de transaction-service y los datos de credit-service.
+
+    - Reporte de un producto (cuenta o crédito) en un periodo: totales por tipo y comisiones.
+    - Últimos 10 movimientos de una tarjeta de crédito (F6). Los de la tarjeta de débito están en
+      debit-card-service (`GET /debit-cards/{id}/movements/latest`).
+
+    Los errores 4xx de los servicios remotos se devuelven como 400 con el mensaje original.
+
+    Seguridad (API Gateway): todas las rutas requieren `Authorization: Bearer <token>`.
+
+    Los campos sin valor (`null`) se omiten en las respuestas JSON.
+
+servers:
+  - url: http://localhost:8080
+    description: API Gateway
+security:
+  - bearerAuth: []
+tags:
+  - name: Reports
+paths:
+  /reports/products/{productId}:
+    get:
+      tags: [Reports]
+      operationId: generateProductReport
+      summary: Reporte de movimientos y comisiones de un producto en un periodo
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: Id de la cuenta o del crédito
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-12-01'
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-12-31'
+      responses:
+        '200':
+          description: Reporte del periodo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductReportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /reports/credits-cards/{creditCardId}/last-movements:
+    get:
+      tags: [Reports]
+      operationId: getLastCreditCardMovements
+      summary: Últimos 10 movimientos de una tarjeta de crédito (F6)
+      parameters:
+        - name: creditCardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Hasta 10 movimientos, del más reciente al más antiguo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardMovementsResponse'
+        '400':
+          description: El crédito no es una tarjeta o no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                noEsTarjeta:
+                  value: {status: 400, message: Product is not a credit card, timestamp: '2026-12-14T10:15:30.123'}
+                noExiste:
+                  value: {status: 400, message: 'Credit not found with id: 000000000000000000000000', timestamp: '2026-12-14T10:15:30.123'}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    BadRequest:
+      description: Error 4xx del servicio remoto
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Token ausente, inválido o expirado (lo responde el API Gateway, sin cuerpo)
+    ServiceUnavailable:
+      description: transaction-service o credit-service no responde, o el circuit breaker está abierto
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 503
+            message: Service temporarily unavailable, please try again later
+            timestamp: '2026-12-14T10:15:30.123'
+  schemas:
+    CreditType:
+      type: string
+      enum: [LOAN, CREDIT_CARD]
+    TransactionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        transactionType:
+          type: string
+          example: CARD_CHARGE
+        amount:
+          type: number
+        commission:
+          type: number
+        relatedAccountNumber:
+          type: string
+        localDateTime:
+          type: string
+          description: Fecha y hora local ISO-8601 (sin zona horaria)
+          example: '2026-12-14T10:15:30.123'
+    ProductReportResponse:
+      type: object
+      properties:
+        productId:
+          type: string
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        totalTransactions:
+          type: integer
+        transactionsByType:
+          type: object
+          description: Cantidad de movimientos por tipo
+          additionalProperties:
+            type: integer
+            format: int64
+          example: {DEPOSIT: 2, WITHDRAWAL: 1}
+        amountByType:
+          type: object
+          description: Suma de montos por tipo
+          additionalProperties:
+            type: number
+          example: {DEPOSIT: 500.00, WITHDRAWAL: 50.00}
+        totalComissions:
+          type: number
+          description: Suma de comisiones del periodo (el nombre del campo es así en la API)
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransactionResponse'
+    CardMovementsResponse:
+      type: object
+      properties:
+        cardId:
+          type: string
+        creditType:
+          $ref: '#/components/schemas/CreditType'
+        lastMovements:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/TransactionResponse'
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          description: Código HTTP
+        message:
+          type: string
+        timestamp:
+          type: string
+          description: Fecha y hora local ISO-8601 (sin zona horaria)
+          example: '2026-12-14T10:15:30.123'

@@ -1,7 +1,7 @@
-package com.bootcamp.report_service.service;
+package com.bootcamp.report_service.service.interfaces;
 
-import com.bootcamp.report_service.dto.CardMovementsResponse;
-import com.bootcamp.report_service.dto.ProductReportResponse;
+import com.bootcamp.report_service.dto.response.CardMovementsResponse;
+import com.bootcamp.report_service.dto.response.ProductReportResponse;
 import io.reactivex.rxjava3.core.Single;
 
 import java.time.LocalDate;

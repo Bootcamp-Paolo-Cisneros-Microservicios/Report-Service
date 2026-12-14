@@ -1,4 +1,4 @@
-package com.bootcamp.report_service.model;
+package com.bootcamp.report_service.model.enums;
 
 public enum CreditType {
     LOAN,
